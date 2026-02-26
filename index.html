@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cátedra Admin - Simulador de Casos</title>
+    <!-- Tailwind CSS para diseño rápido y moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 selection:bg-blue-200 p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Cabecera Global -->
+        <header class="mb-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+            <div>
+                <h1 class="text-3xl font-black text-slate-800 tracking-tight">Cátedra<span class="text-blue-600">Admin</span></h1>
+                <p class="text-slate-500 font-medium">Unidad 1: ¿Negocio o Empresa?</p>
+            </div>
+            <div id="score-container" class="hidden mt-4 md:mt-0 bg-white px-5 py-2 rounded-full shadow-sm border border-slate-200 font-bold text-slate-700">
+                Puntos: <span id="display-score" class="text-blue-600 text-lg">0</span>
+            </div>
+        </header>
+
+        <!-- Contenedor Principal Dinámico -->
+        <main id="app-container" class="transition-all duration-300 ease-in-out">
+            <!-- El contenido se inyectará aquí mediante JavaScript -->
+        </main>
+    </div>
+
+    <script>
+        // --- DATOS DE LOS CASOS DIDÁCTICOS ---
+        const casesData = [
+            {
+                id: 1,
+                title: "Las Empanadas de Doña Marta",
+                icon: "fa-solid fa-bag-shopping",
+                description: "Marta vende empanadas todos los domingos en el garaje de su casa. Recibe pagos en efectivo y por transferencia rápida. Le va muy bien económicamente, pero no tiene registro en Cámara de Comercio ni RUT.",
+                correctType: "negocio",
+                typeExplanation: "Aunque genera lucro, carece de formalidad jurídica y de una infraestructura administrativa compleja.",
+                justificationQuestion: "¿Cuál es el criterio principal por el que NO es una empresa?",
+                justificationOptions: [
+                    { text: "Porque no gana suficiente dinero.", isCorrect: false },
+                    { text: "Por falta de formalidad (RUT/Registro) y estructura organizacional.", isCorrect: true },
+                    { text: "Porque vende desde su casa.", isCorrect: false }
+                ]
+            },
+            {
+                id: 2,
+                title: "TechSolution S.A.S.",
+                icon: "fa-solid fa-laptop-code",
+                description: "Dos estudiantes universitarios crearon una agencia de software. Tienen solo 3 clientes, pero se constituyeron legalmente ante la Cámara de Comercio (S.A.S.), pagan impuestos y tienen una cuenta bancaria corporativa.",
+                correctType: "empresa",
+                typeExplanation: "A pesar de ser pequeña, ya es una unidad económico-social formalizada y estructurada.",
+                justificationQuestion: "Según su tamaño y características, ¿cómo se clasificaría esta empresa?",
+                justificationOptions: [
+                    { text: "Microempresa del sector servicios.", isCorrect: true },
+                    { text: "Mediana empresa del sector comercial.", isCorrect: false },
+                    { text: "Negocio informal tecnológico.", isCorrect: false }
+                ]
+            },
+            {
+                id: 3,
+                title: "Venta de Ropa por Instagram",
+                icon: "fa-solid fa-shirt",
+                description: "Camilo compra ropa usada por pacas y la revende en Instagram. Hace envíos esporádicos cuando tiene tiempo libre. No lleva contabilidad formal ni tiene registro mercantil.",
+                correctType: "negocio",
+                typeExplanation: "Es una actividad comercial (compra-venta) con fines de lucro, pero su operación es intermitente e informal.",
+                justificationQuestion: "¿Qué necesitaría Camilo para que su actividad empiece a considerarse una empresa?",
+                justificationOptions: [
+                    { text: "Tener más de 10.000 seguidores en Instagram.", isCorrect: false },
+                    { text: "Vender ropa nueva en lugar de usada.", isCorrect: false },
+                    { text: "Formalizarse, llevar contabilidad y tener una operación continua.", isCorrect: true }
+                ]
+            },
+            {
+                id: 4,
+                title: "Supermercados D1 / Ara",
+                icon: "fa-solid fa-cart-shopping",
+                description: "Cadena de tiendas con cientos de sucursales en el país. Cuentan con infraestructura física (locales, bodegas), miles de empleados en nómina, procesos estandarizados y representación legal.",
+                correctType: "empresa",
+                typeExplanation: "Es el ejemplo perfecto de una organización con infraestructura material, técnica, financiera y humana.",
+                justificationQuestion: "Desde el punto de vista técnico, ¿qué elemento destaca más en este caso?",
+                justificationOptions: [
+                    { text: "La infraestructura integral y el alto volumen de operaciones.", isCorrect: true },
+                    { text: "Que venden productos muy baratos.", isCorrect: false },
+                    { text: "Que no necesitan publicidad para vender.", isCorrect: false }
+                ]
+            },
+            {
+                id: 5,
+                title: "Consultor Freelance",
+                icon: "fa-solid fa-user-tie",
+                description: "Un profesional dicta talleres de liderazgo esporádicamente (solo en noviembre y diciembre). Cobra a través de una cuenta de cobro personal, no tiene empleados ni oficina propia.",
+                correctType: "negocio",
+                typeExplanation: "Es una prestación de servicios profesionales. Falta continuidad organizativa y estructura jurídica de empresa.",
+                justificationQuestion: "¿Por qué el ejercicio de este profesional se asemeja más a un negocio que a una empresa?",
+                justificationOptions: [
+                    { text: "Porque sus servicios no tienen valor económico real.", isCorrect: false },
+                    { text: "Porque no hay una unidad socio-económica compleja ni actividad continua.", isCorrect: true },
+                    { text: "Porque no tiene una oficina de lujo.", isCorrect: false }
+                ]
+            }
+        ];
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        let gameState = 'intro'; // intro, playing, justification, feedback, results
+        let currentCaseIndex = 0;
+        let score = { types: 0, justifications: 0 };
+        let selectedType = null;
+        let selectedJustification = null;
+
+        const appContainer = document.getElementById('app-container');
+        const scoreContainer = document.getElementById('score-container');
+        const displayScore = document.getElementById('display-score');
+
+        // --- FUNCIONES DE LÓGICA ---
+        function startGame() {
+            gameState = 'playing';
+            currentCaseIndex = 0;
+            score = { types: 0, justifications: 0 };
+            updateScoreDisplay();
+            scoreContainer.classList.remove('hidden');
+            render();
+        }
+
+        function handleTypeSelection(type) {
+            selectedType = type;
+            gameState = 'justification';
+            render();
+        }
+
+        function handleJustificationSelection(index) {
+            selectedJustification = index;
+            
+            const currentCase = casesData[currentCaseIndex];
+            const isTypeCorrect = selectedType === currentCase.correctType;
+            const isJustCorrect = currentCase.justificationOptions[index].isCorrect;
+            
+            if (isTypeCorrect) score.types++;
+            if (isJustCorrect) score.justifications++;
+            
+            updateScoreDisplay();
+            gameState = 'feedback';
+            render();
+        }
+
+        function nextCase() {
+            if (currentCaseIndex < casesData.length - 1) {
+                currentCaseIndex++;
+                selectedType = null;
+                selectedJustification = null;
+                gameState = 'playing';
+            } else {
+                gameState = 'results';
+                scoreContainer.classList.add('hidden');
+            }
+            render();
+        }
+
+        function updateScoreDisplay() {
+            displayScore.innerText = score.types + score.justifications;
+        }
+
+        // --- FUNCIONES DE RENDERIZADO (VISTAS) ---
+        function render() {
+            appContainer.innerHTML = ''; // Limpiar contenedor
+            
+            if (gameState === 'intro') {
+                appContainer.innerHTML = `
+                    <div class="max-w-2xl mx-auto text-center space-y-6 bg-white p-8 md:p-12 rounded-3xl shadow-xl animate-fade-in">
+                        <div class="flex justify-center mb-4">
+                            <div class="bg-blue-100 p-5 rounded-full text-blue-600">
+                                <i class="fa-solid fa-book-open text-5xl"></i>
+                            </div>
+                        </div>
+                        <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Simulador: ¿Negocio o Empresa?</h1>
+                        <p class="text-gray-600 text-lg md:text-xl">
+                            Analizarás 5 casos de la vida real. Tu misión es determinar si son <strong>Negocios</strong> o <strong>Empresas</strong> y justificar técnicamente tu decisión.
+                        </p>
+                        <div class="bg-blue-50 p-5 rounded-xl text-left space-y-3 border-l-4 border-blue-500">
+                            <p class="text-sm md:text-base text-blue-800"><i class="fa-solid fa-lightbulb mr-2"></i><strong>Recuerda la teoría de la Unidad 1:</strong></p>
+                            <p class="text-sm md:text-base text-blue-700"><strong>Empresa:</strong> Unidad económico-social formal, con infraestructura, capital y trabajo continuo.</p>
+                            <p class="text-sm md:text-base text-blue-700"><strong>Negocio:</strong> Actividad lucrativa de intercambio, a menudo informal o esporádica.</p>
+                        </div>
+                        <button onclick="startGame()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl transition-all transform hover:scale-105 shadow-lg text-lg mt-6">
+                            Comenzar Análisis <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                `;
+            } 
+            else if (gameState === 'playing') {
+                const currentCase = casesData[currentCaseIndex];
+                
+                // Generar indicadores de progreso
+                let progressDots = '';
+                for (let i = 0; i < casesData.length; i++) {
+                    progressDots += `<div class="h-2 w-8 md:w-12 rounded-full ${i <= currentCaseIndex ? 'bg-blue-600' : 'bg-gray-200'}"></div>`;
+                }
+
+                appContainer.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-fade-in">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-sm font-bold text-gray-500 uppercase tracking-wider">
+                                Caso ${currentCaseIndex + 1} de ${casesData.length}
+                            </span>
+                            <div class="flex space-x-2">
+                                ${progressDots}
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+                            <div class="bg-slate-800 p-6 md:p-8 text-white flex items-center space-x-5">
+                                <div class="bg-white/20 p-4 rounded-2xl">
+                                    <i class="${currentCase.icon} text-3xl"></i>
+                                </div>
+                                <h2 class="text-2xl md:text-3xl font-bold">${currentCase.title}</h2>
+                            </div>
+                            
+                            <div class="p-6 md:p-10">
+                                <p class="text-lg md:text-xl text-gray-700 leading-relaxed mb-10 italic">
+                                    "${currentCase.description}"
+                                </p>
+
+                                <h3 class="text-xl font-semibold text-center mb-6 text-slate-800">¿Qué tipo de organización es?</h3>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <button onclick="handleTypeSelection('negocio')" class="group flex flex-col items-center justify-center p-8 border-2 border-orange-200 bg-orange-50 rounded-2xl hover:bg-orange-100 hover:border-orange-400 transition-all shadow-sm">
+                                        <i class="fa-solid fa-store text-5xl text-orange-500 mb-4 group-hover:scale-110 transition-transform"></i>
+                                        <span class="text-2xl font-bold text-orange-800">Es un Negocio</span>
+                                        <span class="text-sm text-orange-700/80 mt-3 text-center">Actividad lucrativa, posiblemente informal o esporádica.</span>
+                                    </button>
+                                    
+                                    <button onclick="handleTypeSelection('empresa')" class="group flex flex-col items-center justify-center p-8 border-2 border-indigo-200 bg-indigo-50 rounded-2xl hover:bg-indigo-100 hover:border-indigo-400 transition-all shadow-sm">
+                                        <i class="fa-solid fa-building text-5xl text-indigo-600 mb-4 group-hover:scale-110 transition-transform"></i>
+                                        <span class="text-2xl font-bold text-indigo-900">Es una Empresa</span>
+                                        <span class="text-sm text-indigo-700/80 mt-3 text-center">Unidad formal, estructurada y con infraestructura.</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (gameState === 'justification') {
+                const currentCase = casesData[currentCaseIndex];
+                let optionsHtml = '';
+                
+                currentCase.justificationOptions.forEach((option, idx) => {
+                    optionsHtml += `
+                        <button onclick="handleJustificationSelection(${idx})" class="w-full text-left p-5 border-2 border-gray-100 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all font-medium text-gray-700 shadow-sm text-lg flex items-center group">
+                            <span class="bg-gray-100 text-gray-500 rounded-full w-8 h-8 flex items-center justify-center mr-4 group-hover:bg-blue-200 group-hover:text-blue-700 transition-colors">${String.fromCharCode(65 + idx)}</span>
+                            ${option.text}
+                        </button>
+                    `;
+                });
+
+                appContainer.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-fade-in">
+                        <div class="bg-white rounded-3xl shadow-xl p-8 md:p-10 border-t-8 border-blue-500">
+                            <div class="mb-6 flex items-center space-x-3 text-blue-600">
+                                <i class="fa-solid fa-circle-question text-3xl"></i>
+                                <h3 class="text-2xl font-bold text-gray-800">Pregunta de análisis técnico</h3>
+                            </div>
+                            
+                            <p class="text-xl text-gray-700 font-medium mb-8 bg-slate-50 p-6 rounded-xl border border-slate-100">
+                                ${currentCase.justificationQuestion}
+                            </p>
+
+                            <div class="space-y-4">
+                                ${optionsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (gameState === 'feedback') {
+                const currentCase = casesData[currentCaseIndex];
+                const isTypeCorrect = selectedType === currentCase.correctType;
+                const isJustCorrect = currentCase.justificationOptions[selectedJustification].isCorrect;
+                
+                const typeIcon = isTypeCorrect ? '<i class="fa-solid fa-circle-check text-green-500 text-4xl"></i>' : '<i class="fa-solid fa-circle-xmark text-red-500 text-4xl"></i>';
+                const typeBg = isTypeCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200';
+                const typeTextColor = isTypeCorrect ? 'text-green-800' : 'text-red-800';
+
+                const justIcon = isJustCorrect ? '<i class="fa-solid fa-circle-check text-green-500 text-4xl"></i>' : '<i class="fa-solid fa-circle-xmark text-red-500 text-4xl"></i>';
+                const justBg = isJustCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200';
+                const justTextColor = isJustCorrect ? 'text-green-800' : 'text-red-800';
+                
+                const correctJustificationText = currentCase.justificationOptions.find(o => o.isCorrect).text;
+
+                appContainer.innerHTML = `
+                    <div class="max-w-3xl mx-auto space-y-6 animate-fade-in">
+                        
+                        <!-- Feedback de Tipo -->
+                        <div class="p-6 md:p-8 rounded-2xl shadow-md border flex items-start space-x-5 ${typeBg}">
+                            <div class="flex-shrink-0 mt-1">${typeIcon}</div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2 ${typeTextColor}">
+                                    ${isTypeCorrect ? '¡Clasificación Correcta!' : 'Clasificación Incorrecta'}
+                                </h3>
+                                <p class="text-gray-800 text-lg">
+                                    Efectivamente, este caso es un <strong class="uppercase px-2 py-1 bg-white rounded shadow-sm">${currentCase.correctType}</strong>. 
+                                    <span class="block mt-2 text-gray-600">${currentCase.typeExplanation}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Feedback de Justificación -->
+                        <div class="p-6 md:p-8 rounded-2xl shadow-md border flex items-start space-x-5 ${justBg}">
+                            <div class="flex-shrink-0 mt-1">${justIcon}</div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2 ${justTextColor}">
+                                    ${isJustCorrect ? '¡Justificación Correcta!' : 'Justificación Incorrecta'}
+                                </h3>
+                                <p class="text-gray-800 text-lg">
+                                    La respuesta técnica correcta era:<br> 
+                                    <em class="block mt-2 font-medium bg-white px-3 py-2 rounded shadow-sm border border-gray-100">"${correctJustificationText}"</em>
+                                </p>
+                            </div>
+                        </div>
+
+                        <button onclick="nextCase()" class="w-full flex items-center justify-center space-x-3 bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 px-8 rounded-xl transition-all shadow-lg text-lg mt-8 transform hover:-translate-y-1">
+                            <span>${currentCaseIndex < casesData.length - 1 ? 'Continuar al siguiente caso' : 'Ver Resultados Finales'}</span>
+                            <i class="fa-solid ${currentCaseIndex < casesData.length - 1 ? 'fa-arrow-right' : 'fa-flag-checkered'}"></i>
+                        </button>
+                    </div>
+                `;
+            }
+            else if (gameState === 'results') {
+                const totalPoints = score.types + score.justifications;
+                const maxPoints = casesData.length * 2;
+                const percentage = (totalPoints / maxPoints) * 100;
+                
+                let profile = "";
+                let trophyColor = "text-yellow-400";
+                
+                if (percentage >= 90) {
+                    profile = "Visionario Empresarial (¡Excelente dominio técnico!)";
+                } else if (percentage >= 60) {
+                    profile = "Administrador Junior (Buen comienzo, repasa la teoría)";
+                    trophyColor = "text-slate-400";
+                } else {
+                    profile = "Emprendedor Novato (Te sugerimos revisar la Unidad 1 nuevamente)";
+                    trophyColor = "text-orange-400";
+                }
+
+                appContainer.innerHTML = `
+                    <div class="max-w-2xl mx-auto text-center space-y-8 bg-white p-10 md:p-14 rounded-3xl shadow-2xl animate-fade-in border-t-8 border-slate-800">
+                        <div class="flex justify-center">
+                            <i class="fa-solid fa-trophy text-8xl ${trophyColor} drop-shadow-lg"></i>
+                        </div>
+                        
+                        <div>
+                            <h2 class="text-4xl font-black text-gray-800 mb-3">¡Misión Completada!</h2>
+                            <p class="text-xl text-gray-500">Tu puntaje final es:</p>
+                            
+                            <div class="text-6xl font-black text-blue-600 my-6 bg-blue-50 py-4 rounded-2xl border border-blue-100">
+                                ${totalPoints} <span class="text-3xl text-blue-300">/ ${maxPoints}</span>
+                            </div>
+                            
+                            <p class="text-lg font-bold text-indigo-700 bg-indigo-50 inline-block px-6 py-3 rounded-full border border-indigo-200 shadow-sm mt-2">
+                                Perfil: ${profile}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 text-left bg-slate-50 p-6 rounded-2xl border border-slate-200 mt-8">
+                            <div class="text-center p-4 bg-white rounded-xl shadow-sm">
+                                <p class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">Clasificación</p>
+                                <p class="font-black text-3xl text-slate-700">${score.types}<span class="text-lg text-slate-400">/${casesData.length}</span></p>
+                            </div>
+                            <div class="text-center p-4 bg-white rounded-xl shadow-sm">
+                                <p class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">Justificación</p>
+                                <p class="font-black text-3xl text-slate-700">${score.justifications}<span class="text-lg text-slate-400">/${casesData.length}</span></p>
+                            </div>
+                        </div>
+
+                        <button onclick="startGame()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-5 px-8 rounded-xl transition-all shadow-lg text-xl mt-8 flex items-center justify-center space-x-3 group">
+                            <i class="fa-solid fa-rotate-right group-hover:-rotate-180 transition-transform duration-500"></i>
+                            <span>Volver a intentar</span>
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // --- INICIALIZACIÓN ---
+        // Renderizar la pantalla de introducción al cargar la página
+        render();
+
+    </script>
+</body>
+</html>
